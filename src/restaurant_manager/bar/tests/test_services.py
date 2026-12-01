@@ -1,64 +1,87 @@
+from decimal import Decimal
+
 from django.test import TestCase
 from products.models import Product
 from inventory.models import StockItem, InventoryStock
-from bar.services import get_available_quantity_in_milliliters, consume_product_inventory, get_available_skus, get_sku_available_quantity_in_milliliters, calculate_sku_consumption
+from recipe.models import Recipe, RecipeItem
+from bar.models import Cocktail
+from bar.services import consume_cocktail, get_cocktail_ingredient_information, consumption_plan
+from units.choices import VolumeUnit, CulinaryUnit
 
 class BarConsumptionServicesTestCase(TestCase):
     def setUp(self):
-        self.stock_item = StockItem.objects.create(product=Product.objects.create(product_name="Test Product"),
-                                            size="750",
-                                            units="ml",
+        self.stock_item = StockItem.objects.create(
+                                            product=Product.objects.create(product_name="Bourbon"),
+                                            size="1",
+                                            units=VolumeUnit.LITER,
                                             current_average_unit_cost=8
                                             )
-        self.inventory_stock = InventoryStock.objects.create(stock_item=self.stock_item, 
-                                                      quantity=10)
-        self.stock_item2 = StockItem.objects.create(product=self.stock_item.product,
-                                            size="1",
-                                            units="l",
+        self.inventory_stock = InventoryStock.objects.create(
+                                                    stock_item=self.stock_item, 
+                                                    quantity=10)
+        self.stock_item2 = StockItem.objects.create(product=Product.objects.create(
+                                            product_name="Bitters"),
+                                            size="375",
+                                            units=VolumeUnit.MILLILITER,
                                             current_average_unit_cost=12
                                             )
-        self.inventory_stock2 = InventoryStock.objects.create(stock_item=self.stock_item2, 
-                                                      quantity=5)
+        self.inventory_stock2 = InventoryStock.objects.create(
+                                                    stock_item=self.stock_item2, 
+                                                    quantity=5)
+        
+        self.recipe = Recipe.objects.create(recipe_name="Old Fashioned Recipe")
+                                            
+        self.recipe_item1 = RecipeItem.objects.create(
+                                            product=self.stock_item.product,
+                                            recipe=self.recipe,
+                                            quantity=2,
+                                            units=VolumeUnit.FLUID_OUNCE
+        )
+        self.recipe_item2 = RecipeItem.objects.create(
+                                            product=self.stock_item2.product,
+                                            recipe=self.recipe,
+                                            quantity=1,
+                                            units=CulinaryUnit.DASH
+        )
+        self.recipe_item3 = RecipeItem.objects.create(
+                                            product=Product.objects.create(product_name="Simple Syrup"),
+                                            recipe=self.recipe,
+                                            quantity=1,
+                                            units=VolumeUnit.FLUID_OUNCE
+        )
+        self.cocktail = Cocktail.objects.create(product=Product.objects.create(product_name="Old Fashioned"), recipe=self.recipe)
 
-    def test_get_available_quantity_in_milliliters(self):
-        available_quantity = get_available_quantity_in_milliliters(self.stock_item.product)
-        self.assertEqual(available_quantity, 12500)  # 750 ml * 10 quantity + 1 l * 5 quantity = 12500 ml
+    def test_consumption_plan_includes_only_stock_items(self):
+        info = get_cocktail_ingredient_information(self.cocktail)
+        plan = consumption_plan(info)
+        products = [item['product'] for item in plan]
+        self.assertIn(self.stock_item.product, products)
+        self.assertIn(self.stock_item2.product, products)
+        self.assertNotIn(self.recipe_item3.product, products)
+        self.assertEqual(len(products), 2)
 
-    def test_get_available_skus(self):
-        available_skus = get_available_skus(self.stock_item.product)
-        self.assertIn(self.stock_item, available_skus)
-        self.assertIn(self.stock_item2, available_skus)
+    def test_consumption_plan_converts_quanities_correctly(self):
+        info = get_cocktail_ingredient_information(self.cocktail)
+        plan = consumption_plan(info)
+        for item in plan:
+            if item['product'] == self.stock_item.product:
+                self.assertEqual(item['required_quantity'], Decimal('59.147'))
+            if item['product'] == self.stock_item2.product:
+                self.assertEqual(item['required_quantity'], Decimal('1'))
 
-    def test_get_sku_available_quantity_in_milliliters(self):
-        sku_quantity = get_sku_available_quantity_in_milliliters(self.stock_item)
-        self.assertEqual(sku_quantity, 7500)  # 750 ml * 10 quantity
-        sku_quantity2 = get_sku_available_quantity_in_milliliters(self.stock_item2)
-        self.assertEqual(sku_quantity2, 5000)  # 1 l * 5 quantity
+    def test_consume_cocktail_reduces_inventory(self):
+        consume_cocktail(self.cocktail)
+        self.inventory_stock.refresh_from_db()
+        self.inventory_stock2.refresh_from_db()
+        self.assertEqual(self.inventory_stock.quantity, Decimal('9.941'))
+        self.assertEqual(self.inventory_stock2.quantity, Decimal('4.997'))
 
-    def test_calculate_sku_consumption_when_consuming_more_than_available(self):
-        remaining_quantity_to_consume, remaining_quantity_available = calculate_sku_consumption(self.stock_item, 1000)  # consume 1000 ml
-        self.assertEqual(remaining_quantity_to_consume, 0)
-        self.assertEqual(remaining_quantity_available, 6500)  # 7500 - 1000 = 6500
-
-    def test_calculate_sku_consumption_when_consuming_less_than_available(self):
-        remaining_quantity_to_consume, remaining_quantity_available = calculate_sku_consumption(self.stock_item, 8000)  # consume 8000 ml
-        self.assertEqual(remaining_quantity_to_consume, 500)  # 8000 - 7500 = 500
-        self.assertEqual(remaining_quantity_available, 0)  # 7500 - 8000 = 0
-
-    def test_consume_product_inventory_consuming_first_sku_only(self):
-        initial_quantity = get_available_quantity_in_milliliters(self.stock_item.product)
-        consume_product_inventory(self.stock_item.product, 100)
-        remaining_quantity = get_available_quantity_in_milliliters(self.stock_item.product)
-        amount_consumed = initial_quantity - remaining_quantity
-        self.assertAlmostEqual(amount_consumed, 
-                               100,
-                               delta=1)
-
-    def test_consume_product_inventory_consuming_multiple_skus(self):
-        initial_quantity = get_available_quantity_in_milliliters(self.stock_item.product)
-        consume_product_inventory(self.stock_item.product, 8000)  # consume 8000 ml
-        remaining_quantity = get_available_quantity_in_milliliters(self.stock_item.product)
-        amount_consumed = initial_quantity - remaining_quantity
-        self.assertAlmostEqual(amount_consumed, 
-                               8000,
-                               delta=1)
+    def test_consume_cocktail_rolls_back_on_insufficient_inventory(self):
+        self.inventory_stock2.quantity = Decimal('0')
+        self.inventory_stock2.save()
+        with self.assertRaises(ValueError):
+            consume_cocktail(self.cocktail)
+        self.inventory_stock.refresh_from_db()
+        self.inventory_stock2.refresh_from_db()
+        self.assertEqual(self.inventory_stock.quantity, Decimal('10'))
+        self.assertEqual(self.inventory_stock2.quantity, Decimal('0'))

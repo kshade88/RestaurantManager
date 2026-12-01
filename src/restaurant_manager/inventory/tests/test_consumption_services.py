@@ -20,7 +20,7 @@ class ConsumptionServicesTestCase(TestCase):
                                                 )
             self.inventory_stock2 = InventoryStock.objects.create(stock_item=self.stock_item2, 
                                                           quantity=5)
-    
+
     def test_get_total_available_quantity(self):
         available_quantity = get_total_available_quantity(self.stock_item.product)
         self.assertEqual(available_quantity, 12500)  # 750 ml * 10 quantity + 1 l * 5 quantity = 12500 ml
@@ -62,4 +62,4 @@ class ConsumptionServicesTestCase(TestCase):
         amount_consumed = initial_quantity - remaining_quantity
         self.assertAlmostEqual(amount_consumed, 
                                    8000,
-                                   delta=1) # Attempt to consume more than available
+                                   delta=1) # Attempt to consume more than available    

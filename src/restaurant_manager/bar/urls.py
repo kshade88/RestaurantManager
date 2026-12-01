@@ -37,5 +37,6 @@ urlpatterns = [
     path('garnishes/<int:pk>/', views.GarnishDetailView.as_view(), name='garnish-detail'),
     path('garnishes/create/', views.GarnishCreateView.as_view(), name='garnish-create'),
     path('garnishes/<int:pk>/update/', views.GarnishUpdateView.as_view(), name='garnish-update'),
-    path('garnishes/<int:pk>/delete/', views.GarnishDeleteView.as_view(), name='garnish-delete')
+    path('garnishes/<int:pk>/delete/', views.GarnishDeleteView.as_view(), name='garnish-delete'),
+    path('cocktails/<int:pk>/', views.CocktailDetailView.as_view(), name='cocktail-detail'),
 ]

@@ -17,7 +17,7 @@ class Distributor(models.Model):
 
 # represents a specific Sku (Stock Keeping Unit) for a product
 class  StockItem(models.Model):
-    product = models.ForeignKey(Product, on_delete=models.CASCADE)
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='stock_items')
     size = models.DecimalField(max_digits=10, decimal_places=2)
     units = models.CharField(max_length=50, choices=INVENTORY_UNITS)
     # last ordered unit cost

@@ -4,7 +4,7 @@ from products.models import Product
 # from restaurant_manager.bar.services import get_available_quantity_in_milliliters
 from inventory.services import consume_product_inventory
 from units.conversions import convert_volume
-from inventory.services import get_available_skus, get_total_available_quantity, normalize_quantity, calculate_sku_consumption
+from inventory.services import get_available_skus, get_total_available_quantity, calculate_sku_consumption
 
 def run():
     # Example usage of the get_available_quantity function      

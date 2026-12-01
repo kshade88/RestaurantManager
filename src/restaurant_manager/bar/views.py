@@ -1,4 +1,5 @@
 from django.shortcuts import redirect, render
+from .services import calculate_cocktail_cost
 from django.urls import reverse_lazy
 from django.views import View
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
@@ -7,7 +8,7 @@ from django.views.generic import ListView, DetailView, CreateView, UpdateView, D
 from products.models import Product
 from products.forms import ProductForm
 from .forms import BeerForm, SpiritForm, WineForm, LiqueurForm, MixerForm, IngredientForm, GarnishForm
-from .models import Beer, Spirit, Wine, Liqueur, Mixer, Ingredient, Garnish
+from .models import Beer, Spirit, Wine, Liqueur, Mixer, Ingredient, Garnish, Cocktail
 
 class DashboardView(View):
     template_name = 'bar/dashboard.html'
@@ -588,5 +589,15 @@ class GarnishDeleteView(DeleteView):
     template_name = 'bar/garnish_confirm_delete.html'
     model = Garnish
     success_url = reverse_lazy('garnish-list')
+
+class CocktailDetailView(DetailView):
+    model = Cocktail
+    template_name = 'bar/cocktail_detail.html'
+    context_object_name = 'cocktail'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['cocktail_cost'] = calculate_cocktail_cost(self.object)
+        return context
     
     

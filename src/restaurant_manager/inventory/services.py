@@ -7,7 +7,7 @@ from decimal import Decimal
 
 from .models import InventoryStock, Order, OrderItem, StockItem
 from units.choices import VolumeUnit, WeightUnit
-from units.conversions import convert_volume, convert_weight
+from units.conversions import convert_volume, convert_weight, convert_to_base_unit
 
 
 def calculate_moving_average_cost(
@@ -68,9 +68,8 @@ def process_order(order):
     order.processed = True
     order.save()
 
-
 def get_available_skus(product):
-    skus = StockItem.objects.filter(product=product).select_related('inventory_stock') 
+    skus = StockItem.objects.filter(product=product).select_related('inventory_stock').order_by('pk')
     available_skus = []
     
     for sku in skus:
@@ -79,18 +78,8 @@ def get_available_skus(product):
     
     return available_skus
 
-def normalize_quantity(quantity, unit):
-    if unit in VolumeUnit.values:
-        quantity = convert_volume(quantity, from_unit=unit, to_unit='ml')
-        return Decimal(quantity)
-    elif unit in WeightUnit.values:
-        quantity = convert_weight(quantity, from_unit=unit, to_unit='g')
-        return Decimal(quantity)
-    else:
-        raise ValueError(f"Unsupported unit type: {unit}")
-
 def get_sku_available_quantity(sku):
-    normalized_size = normalize_quantity(sku.size, sku.units)
+    normalized_size = convert_to_base_unit(sku.size, sku.units)
     quantity = sku.inventory_stock.quantity if hasattr(sku, 'inventory_stock') else 0
     return normalized_size * quantity
 
@@ -120,13 +109,30 @@ def consume_product_inventory(product, quantity_to_consume):
         remaining_quantity_to_consume, remaining_quantity_available = calculate_sku_consumption(sku, quantity_to_consume)
 
         # Update the inventory stock for the SKU
-        normalized_size = normalize_quantity(sku.size, sku.units)
+        normalized_size = convert_to_base_unit(sku.size, sku.units)
         new_quantity = remaining_quantity_available / normalized_size
 
         sku.inventory_stock.quantity = new_quantity
         sku.inventory_stock.save(update_fields=['quantity'])
 
         quantity_to_consume = remaining_quantity_to_consume
+
+def calculate_product_unit_cost(product):
+    total_value = Decimal('0')
+    total_quantity = Decimal('0')
+
+    for sku in product.stock_items.all():
+        if not hasattr(sku, 'inventory_stock'):
+            continue
+        quantity = sku.inventory_stock.quantity
+
+        if quantity <= 0:
+            continue
+        normalized_size = convert_to_base_unit(sku.size, sku.units)
+        total_quantity += normalized_size * quantity
+        total_value += sku.current_average_unit_cost * quantity
+    return total_value / total_quantity
+    
 
 
 
