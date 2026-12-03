@@ -3,12 +3,12 @@
 {% block content %}
 <div>
     <h1>Confirm Delete</h1>
-    <p>Are you sure you want to delete {{ mixer.product }}?</p>
+    <p>Are you sure you want to delete {{ spirit.product }}?</p>
 
     <form method="post">
         {% csrf_token %}
         <button type="submit">Confirm Delete</button>
-        <a href="{% url 'mixer-detail' mixer.pk %}">Cancel</a>
+        <a href="{% url "bar:spirit-detail" spirit.pk %}">Cancel</a>
     </form>
 </div>
 {% endblock content %}

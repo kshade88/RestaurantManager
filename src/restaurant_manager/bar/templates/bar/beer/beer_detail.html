@@ -9,6 +9,6 @@
     <p>Style: {{ beer.style }}</p>
     <p>Origin: {{ beer.origin }}</p>
     <p>Notes: {{ beer.notes }}</p>
-    <a href="{% url "beer-update" beer.pk %}">Edit</a> |
-    <a href="{% url "beer-delete" beer.pk %}">Delete</a>
+    <a href="{% url "bar:beer-update" beer.pk %}">Edit</a> |
+    <a href="{% url "bar:beer-delete" beer.pk %}">Delete</a>
 {% endblock content %}

@@ -10,7 +10,7 @@
     <p>Made in house</p>
     {% endif %}
     <p>Notes: {{ mixer.notes }}</p>
-    <a href="{% url 'mixer-update' mixer.pk %}">Edit</a>
-    <a href="{% url 'mixer-delete' mixer.pk %}">Delete</a>
+    <a href="{% url 'bar:mixer-update' mixer.pk %}">Edit</a>
+    <a href="{% url 'bar:mixer-delete' mixer.pk %}">Delete</a>
 </div>
 {% endblock content %}

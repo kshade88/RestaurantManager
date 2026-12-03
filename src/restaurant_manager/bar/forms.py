@@ -1,5 +1,5 @@
 from django import forms
-from .models import Spirit, Beer, Wine, Liqueur, Mixer, Ingredient, Garnish
+from .models import Cocktail, Spirit, Beer, Wine, Liqueur, Mixer, Ingredient, Garnish
 
 class SpiritForm(forms.ModelForm):
     class Meta:
@@ -36,4 +36,8 @@ class GarnishForm(forms.ModelForm):
         model = Garnish
         exclude = ['product']
 
+class CocktailForm(forms.ModelForm):
+    class Meta:
+        model = Cocktail
+        exclude = ['product']
 

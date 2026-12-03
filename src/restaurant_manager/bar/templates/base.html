@@ -9,18 +9,19 @@
     </head>
     <body>
         <header>
-            <h1>{% block header %}<a href="{% url 'dashboard' %}">Bar Manager</a>{% endblock header %}</h1>
+            <h1>{% block header %}<a href="{% url 'bar:dashboard' %}">Bar Manager</a>{% endblock header %}</h1>
             <div>
                 {% block navigation %}
                     <nav>
                         <ul>
-                            <li><a href="{% url 'spirit-list' %}">Spirits</a></li>
-                            <li><a href="{% url 'wine-list' %}">Wines</a></li>
-                            <li><a href="{% url 'beer-list' %}">Beers</a></li>
-                            <li><a href="{% url 'liqueur-list' %}">Liqueurs</a></li>
-                            <li><a href="{% url 'mixer-list' %}">Mixers</a></li>
-                            <li><a href="{% url 'ingredient-list' %}">Ingredients</a></li>
-                            <li><a href="{% url 'garnish-list' %}">Garnishes</a></li>
+                            <li><a href="{% url 'bar:spirit-list' %}">Spirits</a></li>
+                            <li><a href="{% url 'bar:wine-list' %}">Wines</a></li>
+                            <li><a href="{% url 'bar:beer-list' %}">Beers</a></li>
+                            <li><a href="{% url 'bar:liqueur-list' %}">Liqueurs</a></li>
+                            <li><a href="{% url 'bar:mixer-list' %}">Mixers</a></li>
+                            <li><a href="{% url 'bar:ingredient-list' %}">Ingredients</a></li>
+                            <li><a href="{% url 'bar:garnish-list' %}">Garnishes</a></li>
+                            <li><a href="{% url 'bar:cocktail-list' %}">Cocktails</a></li>
                         </ul>
                     </nav>
                 {% endblock navigation %}

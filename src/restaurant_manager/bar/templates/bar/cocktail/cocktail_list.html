@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <h1>Cocktail List</h1>
+    <ul>
+        {% for cocktail in cocktails %}
+            <li><a href="{% url 'bar:cocktail-detail' cocktail.pk %}">{{ cocktail.product.product_name }}</a></li>
+        {% endfor %}
+    </ul>
+{% endblock content %}

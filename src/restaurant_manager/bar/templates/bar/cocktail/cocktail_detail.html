@@ -3,4 +3,6 @@
 {% block content %}
 <h1>{{ cocktail.product }}</h1>
 <p>Cost: {{ cocktail_cost }}</p>
+<a href="{% url 'bar:cocktail-update' cocktail.pk %}">Edit</a> |
+<a href="{% url 'bar:cocktail-delete' cocktail.pk %}">Delete</a>
 {% endblock content %}

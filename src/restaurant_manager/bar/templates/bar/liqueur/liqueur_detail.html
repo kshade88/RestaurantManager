@@ -8,7 +8,7 @@
     <p>Proof: {{ liqueur.proof }}</p>
     <p>Detail Category: {{ liqueur.detail_category }}</p>
     <p>Notes: {{ liqueur.notes }}</p>
-    <a href="{% url "liqueur-update" liqueur.pk %}">Edit</a>
-    <a href="{% url "liqueur-delete" liqueur.pk %}">Delete</a>
+    <a href="{% url "bar:liqueur-update" liqueur.pk %}">Edit</a>
+    <a href="{% url "bar:liqueur-delete" liqueur.pk %}">Delete</a>
 </div>
 {% endblock content %}

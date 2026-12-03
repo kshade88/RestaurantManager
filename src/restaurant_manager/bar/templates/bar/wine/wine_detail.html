@@ -10,7 +10,7 @@
     <p>State: {{ wine.state }}</p>
     <p>Country: {{ wine.country }}</p>
     <p>Notes: {{ wine.description }}</p>
-    <a href="{% url 'wine-update' wine.pk %}">Edit</a>
-    <a href="{% url 'wine-delete' wine.pk %}">Delete</a>
+    <a href="{% url 'bar:wine-update' wine.pk %}">Edit</a>
+    <a href="{% url 'bar:wine-delete' wine.pk %}">Delete</a>
 </div>
 {% endblock content %}

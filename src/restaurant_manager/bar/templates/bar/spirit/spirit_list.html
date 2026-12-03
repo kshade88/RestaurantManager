@@ -3,12 +3,12 @@
 {% block content %}
 <h1>Spirits</h1>
 
-<h3><a href="{% url 'spirit-create' %}">Add New Spirit</a></h3>
+<h3><a href="{% url 'bar:spirit-create' %}">Add New Spirit</a></h3>
 
 <div>
     <ul>
         {% for spirit in spirits %}
-            <li><a href="{% url 'spirit-detail' spirit.pk %}">{{ spirit.product.product_name }}</a></li>
+            <li><a href="{% url 'bar:spirit-detail' spirit.pk %}">{{ spirit.product.product_name }}</a></li>
         {% endfor %}
     </ul>
 </div>

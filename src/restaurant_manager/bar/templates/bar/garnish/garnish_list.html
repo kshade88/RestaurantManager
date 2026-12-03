@@ -4,10 +4,10 @@
 
 {% block content %}
     <h2>Garnishes</h2>
-    <a href="{% url "garnish-create" %}">Add New Garnish</a>
+    <a href="{% url "bar:garnish-create" %}">Add New Garnish</a>
     <ul>
         {% for garnish in garnishes %}
-            <li><a href="{% url "garnish-detail" garnish.pk %}">{{ garnish.product }}</a></li>
+            <li><a href="{% url "bar:garnish-detail" garnish.pk %}">{{ garnish.product }}</a></li>
         {% endfor %}
     </ul>
 {% endblock content %}

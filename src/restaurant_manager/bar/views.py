@@ -1,5 +1,5 @@
 from django.shortcuts import redirect, render
-from .services import calculate_cocktail_cost
+from .services import calculate_cocktail_cost, get_cocktail_ingredient_information
 from django.urls import reverse_lazy
 from django.views import View
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
@@ -7,7 +7,7 @@ from django.views.generic import ListView, DetailView, CreateView, UpdateView, D
 
 from products.models import Product
 from products.forms import ProductForm
-from .forms import BeerForm, SpiritForm, WineForm, LiqueurForm, MixerForm, IngredientForm, GarnishForm
+from .forms import BeerForm, SpiritForm, WineForm, LiqueurForm, MixerForm, IngredientForm, GarnishForm, CocktailForm
 from .models import Beer, Spirit, Wine, Liqueur, Mixer, Ingredient, Garnish, Cocktail
 
 class DashboardView(View):
@@ -590,6 +590,11 @@ class GarnishDeleteView(DeleteView):
     model = Garnish
     success_url = reverse_lazy('garnish-list')
 
+class CocktailListView(ListView):
+    model = Cocktail
+    template_name = 'bar/cocktail_list.html'
+    context_object_name = 'cocktails'
+
 class CocktailDetailView(DetailView):
     model = Cocktail
     template_name = 'bar/cocktail_detail.html'
@@ -598,6 +603,34 @@ class CocktailDetailView(DetailView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['cocktail_cost'] = calculate_cocktail_cost(self.object)
+        context['cocktail_info'] = get_cocktail_ingredient_information(self.object)
         return context
-    
+
+class CocktailCreateView(View):
+
+    template_name = 'bar/cocktail_form.html'
+
+    def get(self, request):
+        product_form = ProductForm()
+        cocktail_form = CocktailForm()
+        context = {
+            'product_form': product_form,
+            'cocktail_form': cocktail_form,
+        }
+        return render(request, self.template_name, context)
+
+    def post(self, request):
+        product_form = ProductForm(request.POST)
+        cocktail_form = CocktailForm(request.POST)
+        if product_form.is_valid() and cocktail_form.is_valid():
+            product = product_form.save()
+            cocktail = cocktail_form.save(commit=False)
+            cocktail.product = product
+            cocktail.save()
+            return redirect('cocktail-list')
+        context = {
+            'product_form': product_form,
+            'cocktail_form': cocktail_form,
+        }
+        return render(request, self.template_name, context)
     
