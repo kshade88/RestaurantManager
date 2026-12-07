@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>Order List</h1>
+<ul>
+    {% for order in orders %}
+    <li>
+        <a href="{% url 'inventory:order-detail' order.id %}">Order {{ order.id }}</a>
+    </li>
+    {% endfor %}
+</ul>
+{% endblock content %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Stock Items</h2>
+<ul>
+    {% for stock_item in stock_items %}
+        <li>
+            <a href="{% url 'inventory:stock-item-detail' stock_item.pk %}">{{ stock_item }}</a>
+        </li>
+    {% endfor %}
+</ul>
+{% endblock content %}

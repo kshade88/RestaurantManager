@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>Order Detail</h1>
+<p>Order Date: {{ order.order_date }}</p>
+<p>Order Processed: {{ order.processed }}</p>
+<p>Date Order Processed: {{ order.order_processed_at }}</p>
+<p>Distributor: {{ order.distributor }}</p>
+<h2>Order Items</h2>
+<ul>
+    {% for item in order.order_items.all %}
+    <li>
+        {{ item.stock_item.product.product_name }} - Quantity Ordered: {{ item.quantity_ordered }} - Quantity Received: {{ item.quantity_received }} - Unit Cost: {{ item.unit_cost_at_purchase }}
+    </li>
+    {% endfor %}
+</ul>       
+{% endblock content %}

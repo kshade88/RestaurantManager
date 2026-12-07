@@ -25,11 +25,11 @@ class  StockItem(models.Model):
     # weighted average cost
     current_average_unit_cost = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
     last_purchased_at = models.DateTimeField(null=True, blank=True)
-    distributor = models.ForeignKey(Distributor, on_delete=models.CASCADE, null=True, blank=True)
+    distributor = models.ForeignKey(Distributor, on_delete=models.CASCADE, null=True, blank=True, related_name='stock_items')
     par_level = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
 
     def __str__(self):
-        return self.product.product_name  # Access the name of the related BarProduct instance
+        return f"{self.product.product_name} - {self.size} {self.units}"  # Access the name of the related BarProduct instance
 
 # represents the inventory stock (quantity on hand) for a specific stock item
 class InventoryStock(models.Model):
@@ -64,5 +64,5 @@ class OrderItem(models.Model):
         super().save(*args, **kwargs)
 
     def __str__(self):
-        return f"{self.stock_item.product.product_name} - {self.quantity_received} - {self.quantity_ordered} - {self.order_date}"
+        return f"{self.stock_item.product.product_name} - {self.quantity_received} - {self.quantity_ordered}"
 

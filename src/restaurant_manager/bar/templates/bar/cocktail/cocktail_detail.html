@@ -2,7 +2,23 @@
 
 {% block content %}
 <h1>{{ cocktail.product }}</h1>
-<p>Cost: {{ cocktail_cost }}</p>
+<p>Total Cost: ${{ cocktail_cost|floatformat:2 }}</p>
+<p><a href="{% url 'bar:cocktail-costing-detail' cocktail.pk %}">View Costing Details</a></p>
+<ul>
+{% for item in cocktail_info.recipe.recipe_items.all %}
+    <li>{{ item.product }}: {{ item.quantity }} {{ item.units }}</li>
+{% endfor %}
+</ul>
+<p>Garnishes:</p>
+<ul>
+    {% for item in cocktail.garnish.all %}
+        <li>{{ item.product }}</li>
+    {% endfor %}
+</ul>
+<p>Instructions:</p>
+<p>{{ cocktail.recipe.instructions }}</p>
+<p>Description:</p>
+<p>{{ cocktail.description }}</p>
 <a href="{% url 'bar:cocktail-update' cocktail.pk %}">Edit</a> |
 <a href="{% url 'bar:cocktail-delete' cocktail.pk %}">Delete</a>
 {% endblock content %}

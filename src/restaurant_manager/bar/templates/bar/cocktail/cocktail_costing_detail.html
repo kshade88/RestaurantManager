@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>{{ cocktail.product }}</h1>
+<p>Total Cost: ${{ cocktail_cost|floatformat:2 }}</p>
+
+{% for ingredient in cost_info %}
+    <p>{{ ingredient.product }}: ${{ ingredient.ingredient_cost|floatformat:2 }}</p>
+{% endfor %}
+
+{% endblock content %}
