@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 
 {% block content %}
+<a href="{% url 'inventory:order-create' %}">Create New Order</a>
 <h1>Order List</h1>
 <ul>
     {% for order in orders %}

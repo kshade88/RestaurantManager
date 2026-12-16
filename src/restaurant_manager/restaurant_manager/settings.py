@@ -43,7 +43,9 @@ INSTALLED_APPS = [
     'taggit',
     'django_extensions',
     'debug_toolbar',
-    'recipe'
+    'recipe',
+    'crispy_forms',
+    'crispy_bootstrap4',
 ]
 
 MIDDLEWARE = [
@@ -136,3 +138,5 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # Django-taggit settings
 TAGGIT_CASE_INSENSITIVE = True
+
+CRISPY_TEMPLATE_PACK = 'bootstrap4'

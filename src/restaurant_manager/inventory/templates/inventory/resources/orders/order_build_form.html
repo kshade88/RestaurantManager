@@ -1,0 +1,22 @@
+<h1>Build Order</h1>
+<form method="post">
+    {% csrf_token %}
+    {{ formset.management_form }}
+    <table>
+    <tr>
+        <th>Stock Item</th>
+        <th>Quantity</th>
+        <th>Current Stock</th>
+        <th>Distributor</th>
+    </tr>
+    {% for form in formset %}
+    <tr>
+        <td>{{ form.stock_item }}{{ form.stock_item.initial }}</td>
+        <td>{{ form.quantity }}</td>
+        <td>{{ form.stock_item.initial.inventory_stock.quantity }}</td>
+        <td>{{ form.stock_item.initial.distributor }}</td>
+    </tr>
+    {% endfor %}
+    </table>
+    <button type="submit">Submit</button>
+</form>
