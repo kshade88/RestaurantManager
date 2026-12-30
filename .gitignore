@@ -1,1 +1,13 @@
+#Virtual Enviorment
 .venv/
+
+# Python bytecode
+__pycache__/
+*.py[cod]
+
+# Local editor settings
+.vscode/
+
+# Local development database
+db.sqlite3
+
